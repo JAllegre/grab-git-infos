@@ -22,16 +22,23 @@ chrome.runtime.onMessage.addListener(function (request, sender, sendResponse) {
 
     issueId = idSelector?.innerText?.replace('patv', '') || ''; // TODO : do it more generic
 
-    // Get issue type from label
-    document.querySelectorAll('a[class="gl-label-link gl-link gl-label-link-underline"]').forEach((node) => {
-      const labelGroup = node?.childNodes?.[0]?.innerText?.toLowerCase().trim();
+    // Get issue type from scoped label (Type::Xxx)
+    // Prefer the sidebar labels widget, fallback to any label link in the page
+    let labelNodes = document.querySelectorAll('[data-testid="work-item-labels"] .gl-label-link');
+    if (!labelNodes.length) {
+      labelNodes = document.querySelectorAll('.gl-label-link');
+    }
+
+    for (const node of labelNodes) {
+      const labelGroup = node.querySelector('.gl-label-text')?.innerText?.trim()?.toLowerCase();
 
       if (labelGroup === 'type') {
-        issueType =
-          node?.childNodes?.[1]?.innerText?.trim()?.toLowerCase() ||
-          node?.childNodes?.[2]?.innerText?.trim()?.toLowerCase();
+        issueType = node.querySelector('.gl-label-text-scoped')?.innerText?.trim()?.toLowerCase() || '';
+        if (issueType) {
+          break;
+        }
       }
-    });
+    }
   } else {
     // Get issue title value (text)
     titleSelector = document.querySelector('[data-testid="issue-title"]');
